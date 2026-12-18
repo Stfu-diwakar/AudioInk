@@ -1,18 +1,14 @@
-import streamlit as st
-import speech_recognition as sr
-from pydub import AudioSegment
-import tempfile
 import os
+import tempfile
 
-# Page config
-st.set_page_config(
-    page_title="AudioInk 🎤",
-    page_icon="🎤",
-    layout="centered"
-)
+import speech_recognition as sr
+import streamlit as st
+from pydub import AudioSegment
 
-# Custom CSS for styling
-st.markdown("""
+st.set_page_config(page_title="AudioInk 🎤", page_icon="🎤", layout="centered")
+
+st.markdown(
+    """
 <style>
 .main {
     background-color: #0e1117;
@@ -48,24 +44,24 @@ st.markdown("""
     color: gray;
 }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
-# Header
 st.markdown('<div class="title">🎤 AudioInk™</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Convert your audio into text instantly</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="subtitle">Convert your audio into text instantly</div>',
+    unsafe_allow_html=True,
+)
 
-# Card container
 st.markdown('<div class="card">', unsafe_allow_html=True)
 
-# Language selection
 language = st.selectbox(
-    "🌍 Select Language",
-    ("en-IN (English - India)", "hi-IN (Hindi - India)")
+    "🌍 Select Language", ("en-IN (English - India)", "hi-IN (Hindi - India)")
 )
 
 lang_code = "en-IN" if "en-IN" in language else "hi-IN"
 
-# File upload
 uploaded_file = st.file_uploader("📂 Upload Audio File", type=["wav", "mp3", "ogg"])
 
 if uploaded_file is not None:
@@ -73,7 +69,6 @@ if uploaded_file is not None:
         tmp_file.write(uploaded_file.read())
         temp_audio_path = tmp_file.name
 
-    # Convert to WAV if needed
     if not temp_audio_path.endswith(".wav"):
         sound = AudioSegment.from_file(temp_audio_path)
         wav_path = temp_audio_path + ".wav"
@@ -93,15 +88,13 @@ if uploaded_file is not None:
 
         st.success("✅ Transcription Complete")
 
-        # Styled output box
         st.markdown(f'<div class="result-box">{text}</div>', unsafe_allow_html=True)
 
-        # Download button
         st.download_button(
             label="📥 Download as TXT",
             data=text,
             file_name="transcription.txt",
-            mime="text/plain"
+            mime="text/plain",
         )
 
     except sr.UnknownValueError:
@@ -109,15 +102,14 @@ if uploaded_file is not None:
     except sr.RequestError:
         st.error("⚠️ API unavailable. Check your internet connection.")
 
-    # Cleanup
     os.remove(temp_audio_path)
     if os.path.exists(wav_path):
         os.remove(wav_path)
 
-st.markdown('</div>', unsafe_allow_html=True)
+st.markdown("</div>", unsafe_allow_html=True)
 
-# Footer
-st.markdown("""
+st.markdown(
+    """
 <hr>
 <div style='text-align: center;'>
 
@@ -132,4 +124,6 @@ st.markdown("""
 </a>
 
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
